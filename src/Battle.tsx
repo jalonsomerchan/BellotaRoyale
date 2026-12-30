@@ -3,7 +3,7 @@ import { Pause, Play } from 'lucide-react'
 import { Game, step } from './engine'
 import type { render } from './render'
 import { ui, table, matchKey, save } from './save'
-import { Card, Detail } from './Card'
+import { Card, Detail, LastPlayedCard } from './Card'
 import { sound } from './audio'
 import { art, clock } from './art'
 import { modes, cards, unlocked } from './catalog'
@@ -225,7 +225,22 @@ export default function Battle({
           <Pause />
         </button>
       </header>
-      <div ref={host} className="field" />
+      <div ref={host} className="field">
+        <LastPlayedCard
+          id={g.lastPlayed[0]}
+          side={0}
+          cost={g.lastPlayed[0] === null ? undefined : g.cost(g.lastPlayed[0])}
+        />
+        {g.mode !== 2 && (
+          <LastPlayedCard
+            id={g.lastPlayed[1]}
+            side={1}
+            cost={
+              g.lastPlayed[1] === null ? undefined : g.cost(g.lastPlayed[1])
+            }
+          />
+        )}
+      </div>
       {g.mode === 5 && tutorial < 5 && (
         <button
           className="guide"

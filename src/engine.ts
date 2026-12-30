@@ -64,6 +64,7 @@ export class Game {
   think = 2
   result = ''
   used = cards.map(() => 0)
+  lastPlayed: [number | null, number | null] = [null, null]
   wave = 0
   next = 0
   speed = 1
@@ -292,6 +293,7 @@ export class Game {
     this.energy[s] -= price
     deck.push(...deck.splice(i, 1))
     if (!s) this.used[id]++
+    this.lastPlayed[s] = id
     return ''
   }
   strike(s: number, key: number, n: number, radius: number) {

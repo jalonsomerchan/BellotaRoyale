@@ -1,7 +1,10 @@
 import { chromium } from 'playwright'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const b = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+const b = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--enable-unsafe-swiftshader', '--no-sandbox'],
+})
 try {
   const p = await b.newPage()
   const errors = []
@@ -30,14 +33,47 @@ try {
       for (const name of ['Jugar', 'Batalla rápida', '¡A la batalla!'])
         await click(name)
       await p.waitForSelector('canvas')
+      assert.equal(await p.locator('.last-played.side-0').count(), 0)
       await p.locator('.hand button').first().click()
-      await p.waitForTimeout(550)
+      await p.waitForSelector('.last-played.side-0[data-card-id="0"]')
+      await p.waitForSelector('.last-played.side-1', { timeout: 20000 })
+      assert.match(
+        await p.locator('.last-played.side-0').innerText(),
+        /Cerdo ibérico/,
+      )
     }
     for (const [width, height] of sizes) {
       await p.setViewportSize({ width, height })
       await snap(scene + width)
       if (scene === 'game') {
         assert.equal(await p.locator('.hand button').count(), 5)
+        assert.equal(
+          await p.locator('.last-played.side-0').getAttribute('data-card-id'),
+          '0',
+        )
+        assert.ok(
+          await p.locator('.last-played.side-0').evaluate((own) => {
+            const field = own.parentElement.getBoundingClientRect()
+            const rival = own.parentElement
+              .querySelector('.side-1')
+              .getBoundingClientRect()
+            const player = own.getBoundingClientRect()
+            const inside = (r) =>
+              r.left >= field.left &&
+              r.right <= field.right &&
+              r.top >= field.top &&
+              r.bottom <= field.bottom
+            return (
+              inside(player) &&
+              inside(rival) &&
+              (innerHeight > innerWidth
+                ? player.top > rival.bottom &&
+                  player.left > field.left + field.width / 2
+                : player.right <= field.left + field.width / 2 &&
+                  rival.left >= field.left + field.width / 2)
+            )
+          }),
+        )
         assert.match(
           await p.locator('.hand button').first().innerText(),
           /Pastor/,
@@ -55,6 +91,10 @@ try {
   await p.getByRole('button', { name: /Reanudar/ }).click()
   await p.waitForSelector('canvas')
   assert.match(await p.locator('.hand button').first().innerText(), /Pastor/)
+  assert.equal(
+    await p.locator('.last-played.side-0').getAttribute('data-card-id'),
+    '0',
+  )
   await click('Pausa')
   await click('Abandonar')
   await click('Colección')

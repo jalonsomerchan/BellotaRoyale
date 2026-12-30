@@ -717,3 +717,105 @@ aside {
   width: 78%;
   height: auto;
 }
+
+/* A compact, non-interactive record in each side of the arena. */
+.last-played {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: max(8px, env(safe-area-inset-right));
+  width: clamp(58px, 9dvh, 78px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px 5px;
+  border: 2px solid var(--team);
+  border-radius: 10px;
+  background: #17243dec;
+  box-shadow: 0 2px 6px #10172d80;
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.05;
+  --team: #ff9284;
+}
+.last-played.side-0 {
+  --team: #72ddff;
+  right: calc(50% + 8px);
+}
+.last-played small {
+  color: var(--team);
+  font-size: 10px;
+  font-weight: 700;
+}
+.last-played-art {
+  position: relative;
+  width: 80%;
+  aspect-ratio: 1;
+  animation: last-played-enter 0.22s ease-out;
+}
+.last-played-art .art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.last-played-art b {
+  position: absolute;
+  right: -3px;
+  top: -1px;
+  min-width: 16px;
+  padding: 2px;
+  background: #5c3716;
+  color: #ffdb70;
+  border: 1px solid #ffc659;
+  border-radius: 7px;
+  font-size: 10px;
+}
+.last-played strong {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+@keyframes last-played-enter {
+  from {
+    opacity: 0.45;
+    transform: scale(0.87);
+  }
+}
+@media (orientation: landscape) {
+  .last-played.side-0 {
+    left: 20%;
+    right: auto;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .last-played {
+    top: 4px;
+    width: clamp(46px, 13dvh, 58px);
+    padding: 2px 3px 3px;
+  }
+  .last-played small,
+  .last-played strong {
+    font-size: 9px;
+  }
+  .last-played strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+@media (orientation: portrait) {
+  .last-played.side-1 {
+    top: 8%;
+  }
+  .last-played.side-0 {
+    top: auto;
+    bottom: 8%;
+    right: max(8px, env(safe-area-inset-right));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .last-played-art {
+    animation: none;
+  }
+}

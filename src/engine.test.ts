@@ -23,8 +23,10 @@ for (const c of cards)
     const next = g.decks[0][5]
     g.energy[0] = 0
     expect(g.play(0)).toBeTruthy()
+    expect(g.lastPlayed).toEqual([null, null])
     g.energy[0] = 8
     expect(g.play(0)).toBe('')
+    expect(g.lastPlayed).toEqual([c.id, null])
     expect(g.energy[0]).toBe(c.skill === 'Recargar' ? 10 : 8 - c.cost)
     expect(g.decks[0][4]).toBe(next)
     expect(g.decks[0].at(-1)).toBe(c.id)
@@ -184,4 +186,42 @@ test('supervivencia no concluye al minuto tres', () => {
   g.tick()
   expect(g.result).toBe('')
   expect(g.wave).toBe(1)
+})
+
+test('última carta de cada lado: solo jugadas válidas y sin confundir invocaciones', () => {
+  const g = setup()
+  expect(g.lastPlayed).toEqual([null, null])
+  g.decks = [
+    [0, 2, 11, 1, 3],
+    [2, 3, 0, 1, 4],
+  ]
+  expect(g.play(0)).toBe('')
+  expect(g.lastPlayed).toEqual([0, null])
+  expect(g.play(0, 1)).toBe('')
+  expect(g.lastPlayed).toEqual([0, 2])
+  g.energy[0] = 0
+  expect(g.play(0)).toBeTruthy()
+  expect(g.lastPlayed).toEqual([0, 2])
+  g.spawn(5, 1, 50)
+  expect(g.lastPlayed).toEqual([0, 2])
+  g.energy[0] = 10
+  expect(g.play(0)).toBe('')
+  expect(g.lastPlayed).toEqual([2, 2])
+  const loaded = Object.assign(new Game(), JSON.parse(JSON.stringify(g)))
+  expect(loaded.lastPlayed).toEqual([2, 2])
+  const legacy = JSON.parse(JSON.stringify(g))
+  delete legacy.lastPlayed
+  expect(Object.assign(new Game(), legacy).lastPlayed).toEqual([null, null])
+  expect(new Game().lastPlayed).toEqual([null, null])
+})
+
+test('la IA real registra su última carta y las oleadas no fingen jugadas', () => {
+  const g = new Game()
+  for (let i = 0; i < 400 && g.lastPlayed[1] === null; i++) g.tick()
+  expect(g.lastPlayed[0]).toBeNull()
+  expect(g.lastPlayed[1]).not.toBeNull()
+  const wave = new Game(starter, 2)
+  wave.tick()
+  expect(wave.units.length).toBeGreaterThan(0)
+  expect(wave.lastPlayed).toEqual([null, null])
 })

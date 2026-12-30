@@ -113,6 +113,34 @@ export function Card({
     </button>
   )
 }
+export function LastPlayedCard({
+  id,
+  side,
+  cost,
+}: {
+  id: number | null
+  side: 0 | 1
+  cost?: number
+}) {
+  if (id === null || !cards[id]) return null
+  const c = cards[id]
+  const owner = side === 0 ? 'Tú' : 'Rival'
+  return (
+    <div
+      className={'last-played side-' + side}
+      role="group"
+      aria-label={owner + ' · Última carta: ' + c.name}
+      data-card-id={id}
+    >
+      <small>{owner}</small>
+      <div className="last-played-art" key={id}>
+        <i className="art" style={art(id)} aria-hidden="true" />
+        <b>{cost ?? c.cost}</b>
+      </div>
+      <strong>{c.name}</strong>
+    </div>
+  )
+}
 function Demo({ id }: { id: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const motion = ui((s) => s.p.motion)
